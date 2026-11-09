@@ -1,6 +1,6 @@
 # symfony_helpers
 
-Version: 19.2.0
+Version: 19.2.1
 
 Helpers for symfony development : constants dictionary, helpers, etc.
 
