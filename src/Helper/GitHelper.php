@@ -41,8 +41,10 @@ class GitHelper
         null|int|DateTime $limit = 100
     ): array {
         $exec = [];
-        chdir($dir);
-        exec("git log --date=format-local:'%Y-%m-%d %H:%M:%S'", $exec);
+        // Pointed at the repository rather than moved into it: chdir() would
+        // change the directory of the whole process, of a worker serving the
+        // next requests too.
+        exec('git -C '.escapeshellarg($dir)." log --date=format-local:'%Y-%m-%d %H:%M:%S'", $exec);
 
         $history = [];
         $commit = [];

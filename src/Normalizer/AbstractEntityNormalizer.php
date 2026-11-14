@@ -35,6 +35,13 @@ abstract class AbstractEntityNormalizer extends AbstractNormalizer implements No
     #[WorkerSafe('The registry of the normalizers, the same for every request.')]
     protected ?EntityNormalizerRegistry $entityNormalizerRegistry = null;
 
+    /**
+     * Built at the first date normalized and kept: it holds nothing but its
+     * defaults, the format of each call being passed with the call.
+     */
+    #[WorkerSafe('A stateless DateTimeNormalizer, the context being given at each call.')]
+    private ?DateTimeNormalizer $dateTimeNormalizer = null;
+
     #[Required]
     public function setEntityNormalizerRegistry(
         #[Autowire(service: EntityNormalizerRegistry::class)]
@@ -296,7 +303,9 @@ abstract class AbstractEntityNormalizer extends AbstractNormalizer implements No
             $context[DateTimeNormalizer::FORMAT_KEY] = $dateTimeFormat;
         }
 
-        return (new DateTimeNormalizer($context))->normalize($dateTime);
+        $this->dateTimeNormalizer ??= new DateTimeNormalizer();
+
+        return $this->dateTimeNormalizer->normalize($dateTime, null, $context);
     }
 
     protected function getDefaultDateTimeSerializationFormat(): ?string

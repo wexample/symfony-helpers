@@ -23,10 +23,6 @@ class RouteHelper
             return null;
         }
 
-        if (! $property->isPublic()) {
-            $property->setAccessible(true);
-        }
-
         return $property->getValue($routeAttribute);
     }
 
@@ -40,10 +36,6 @@ class RouteHelper
             $property = new \ReflectionProperty($routeAttribute, 'name');
         } catch (\ReflectionException) {
             return null;
-        }
-
-        if (! $property->isPublic()) {
-            $property->setAccessible(true);
         }
 
         return $property->getValue($routeAttribute);

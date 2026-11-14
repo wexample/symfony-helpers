@@ -7,6 +7,7 @@ use Doctrine\ORM\Mapping\Entity;
 use Doctrine\ORM\Mapping\InheritanceType;
 use ReflectionClass;
 use Wexample\Helpers\Helper\ClassHelper;
+use Wexample\SymfonyHelpers\Attribute\WorkerSafe;
 
 /**
  * What a hierarchy of entities is called, read off the mapping attributes alone.
@@ -24,6 +25,16 @@ class EntityHierarchyHelper
     final public const string DEFAULT_DISCRIMINATOR_NAME = 'dtype';
 
     /**
+     * The root found for each class, asked again for every row a normalizer
+     * serves: the walk up the parents reads attributes only, which the code
+     * fixes for the life of the process.
+     *
+     * @var array<class-string, class-string>
+     */
+    #[WorkerSafe('A memo of the mapping attributes of each class, which only the code decides.')]
+    private static array $rootClasses = [];
+
+    /**
      * The topmost class of the hierarchy that is mapped as an entity: the class
      * itself when nothing above it is one. A mapped superclass or a plain
      * abstract class above the root does not count, as Doctrine does not count
@@ -32,6 +43,11 @@ class EntityHierarchyHelper
     public static function getRootClass(object|string $entity): string
     {
         $class = ClassHelper::getRealClassPath($entity);
+
+        if (isset(self::$rootClasses[$class])) {
+            return self::$rootClasses[$class];
+        }
+
         $root = $class;
 
         for ($reflection = new ReflectionClass($class); $reflection = $reflection->getParentClass();) {
@@ -42,7 +58,7 @@ class EntityHierarchyHelper
             $root = $reflection->getName();
         }
 
-        return $root;
+        return self::$rootClasses[$class] = $root;
     }
 
     /**
