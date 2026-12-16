@@ -3,6 +3,7 @@
 namespace Wexample\SymfonyHelpers\Voter;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Wexample\SymfonyHelpers\Helper\RoleHelper;
 
@@ -13,7 +14,8 @@ abstract class AbstractLoggedUserEntityVoter extends AbstractEntityVoter
     protected function voteOnAttribute(
         string $attribute,
         mixed $subject,
-        TokenInterface $token
+        TokenInterface $token,
+        ?Vote $vote = null
     ): bool {
         $user = $token->getUser();
 
