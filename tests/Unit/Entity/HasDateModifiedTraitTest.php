@@ -51,7 +51,7 @@ class HasDateModifiedTraitTest extends TestCase
 
     private function entity(): object
     {
-        return new class {
+        return new class () {
             use HasDateModifiedTrait;
         };
     }
