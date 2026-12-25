@@ -77,7 +77,9 @@ class DomHelper
                         $style[] = $styleKey.':'.$styleValue;
                     }
 
-                    $value = implode($style);
+                    // Glued without a separator, two rules read as one that
+                    // no browser understands.
+                    $value = implode(';', $style);
                 }
 
                 $output[] = str_replace(
