@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraint;
 
 class FileValidator extends \Symfony\Component\Validator\Constraints\FileValidator
 {
-    public function validate($value, Constraint $constraint)
+    public function validate(mixed $value, Constraint $constraint): void
     {
         // Some files may be missing when saving an entity,
         // especially in dev environment, so we allow saving non-existing ones.
