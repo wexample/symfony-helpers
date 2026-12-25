@@ -49,7 +49,7 @@ abstract class AbstractSyntaxService
         $cousinBasePath = $cousinParams[VariableHelper::BASE_PATH];
         $cousinSuffix = $cousinParams[VariableHelper::SUFFIX];
 
-        return ClassHelper::getCousin(
+        return ClassHelper::getClassCousin(
             $classPath,
             ClassHelper::CLASS_ENTITY_BASE_PATH,
             '',

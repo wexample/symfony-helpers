@@ -46,7 +46,7 @@ class ControllerSyntaxService extends AbstractSyntaxService
             .($subDir ? ClassHelper::NAMESPACE_SEPARATOR.$subDir : $subDir)
             .'\\Controller\\';
 
-        return ClassHelper::getCousin(
+        return ClassHelper::getClassCousin(
             $classPath,
             ClassHelper::CLASS_ENTITY_BASE_PATH,
             '',
