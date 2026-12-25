@@ -2,7 +2,10 @@
 
 namespace Wexample\SymfonyHelpers\Repository\Traits;
 
+use Doctrine\ORM\Query\Expr\Andx;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
+use WeakMap;
 use Wexample\Helpers\Helper\TextHelper;
 
 trait SearchableRepositoryTrait
@@ -74,10 +77,20 @@ trait SearchableRepositoryTrait
         bool $wrapFieldsNames = true
     ) {
         $fields = is_array($fields) ? $fields : [$fields];
-        $orX = $builder->expr()->orX();
+
+        if (empty($fields)) {
+            return;
+        }
+
+        // What the builder already searched: one more way to match is an
+        // alternative to those, not to the filters the list was given first —
+        // a list narrowed to its owner stays the owner's once searched.
+        $alternatives = $this->findSearchAlternatives($builder);
+        $found = null !== $alternatives;
+        $alternatives ??= new Orx();
 
         foreach ($fields as $field) {
-            $orX->add(
+            $alternatives->add(
                 $builder
                     ->expr()
                     ->$method(
@@ -87,11 +100,36 @@ trait SearchableRepositoryTrait
             );
         }
 
-        $builder->orWhere($orX);
-
-        if (! empty($fields)) {
-            $builder->setParameter($parameterName, $value);
+        if (! $found) {
+            $builder->andWhere($alternatives);
+            self::searchAlternativesByBuilder()[$builder] = $alternatives;
         }
+
+        $builder->setParameter($parameterName, $value);
+    }
+
+    /**
+     * The group the earlier searches of this builder put their conditions in,
+     * as long as it is still among the builder's own.
+     */
+    private function findSearchAlternatives(QueryBuilder $builder): ?Orx
+    {
+        $alternatives = self::searchAlternativesByBuilder()[$builder] ?? null;
+        $where = $builder->getDQLPart('where');
+
+        return null !== $alternatives && in_array($alternatives, $where instanceof Andx ? $where->getParts() : [$where], true)
+            ? $alternatives
+            : null;
+    }
+
+    /**
+     * @return WeakMap<QueryBuilder, Orx> forgotten with each builder: nothing of a request stays
+     */
+    private static function searchAlternativesByBuilder(): WeakMap
+    {
+        static $alternatives = new WeakMap();
+
+        return $alternatives;
     }
 
     public function querySelectEntity(QueryBuilder $builder)
