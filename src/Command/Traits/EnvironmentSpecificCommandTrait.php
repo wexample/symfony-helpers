@@ -6,14 +6,15 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 trait EnvironmentSpecificCommandTrait
 {
     protected ParameterBagInterface $parameterBag;
 
-    /**
-     * @required
-     */
+    // An attribute, not the `@required` annotation: the container no longer
+    // reads annotations, and the property would stay unset.
+    #[Required]
     public function setParameterBag(ParameterBagInterface $parameterBag): void
     {
         $this->parameterBag = $parameterBag;

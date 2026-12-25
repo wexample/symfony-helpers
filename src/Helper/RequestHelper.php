@@ -69,9 +69,15 @@ class RequestHelper
         Request $request,
         string $name
     ): bool {
-        return TextHelper::parseBoolean(
-            $request->get($name)
-        );
+        // Request::get() is gone from Symfony 8: the three places it looked
+        // in are read here, in the order it had.
+        foreach ([$request->attributes, $request->query, $request->request] as $bag) {
+            if ($bag->has($name)) {
+                return TextHelper::parseBoolean($bag->all()[$name]);
+            }
+        }
+
+        return false;
     }
 
     public static function requestIsOnSubClassOf(
