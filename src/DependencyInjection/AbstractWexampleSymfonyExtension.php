@@ -12,10 +12,24 @@ use Wexample\Helpers\Helper\ClassHelper;
 
 abstract class AbstractWexampleSymfonyExtension extends Extension implements PrependExtensionInterface
 {
+    /**
+     * What an extension with nothing of its own to configure does: load the
+     * `Resources/config/services.yaml` of its bundle. One reading a
+     * configuration writes its own `load()`, and calls `loadConfig()` from it.
+     */
+    public function load(
+        array $configs,
+        ContainerBuilder $container
+    ): void {
+        $this->loadConfig(
+            $this->getExtensionDir(),
+            $container
+        );
+    }
+
     public function prepend(ContainerBuilder $container): void
     {
-        // Resolve against the concrete extension file, not this abstract parent.
-        $entityDir = dirname((new ReflectionClass(static::class))->getFileName()).'/../Entity';
+        $entityDir = $this->getExtensionDir().'/../Entity';
 
         if (! is_dir($entityDir)) {
             return;
@@ -43,6 +57,15 @@ abstract class AbstractWexampleSymfonyExtension extends Extension implements Pre
                 ],
             ],
         ]);
+    }
+
+    /**
+     * The directory of the concrete extension, not of this abstract parent:
+     * the `DependencyInjection/` of its bundle.
+     */
+    protected function getExtensionDir(): string
+    {
+        return dirname((new ReflectionClass(static::class))->getFileName());
     }
 
     protected function loadConfig(
