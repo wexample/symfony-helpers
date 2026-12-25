@@ -336,13 +336,20 @@ abstract class AbstractRepository extends ServiceEntityRepository
     ): QueryBuilder {
         $builder = $this->createOrGetQueryBuilder($builder);
 
+        // The field of another entity binds a parameter named after that
+        // entity too: under the field's name alone it would be the one a
+        // root field of the same name binds, and both would compare to the
+        // last value given.
+        $alias = $this->getEntityQueryAlias(entityName: $entityName);
+        $parameterName = ($alias === $this->getEntityQueryAlias() ? '' : $alias . '_') . $fieldName . 'Value';
+
         $builder->andWhere(
             $this->queryField(
                 fieldName: $fieldName,
                 entityName: $entityName
-            ) . ' = :' . $fieldName . 'Value'
+            ) . ' = :' . $parameterName
         )
-            ->setParameter($fieldName . 'Value', $value);
+            ->setParameter($parameterName, $value);
 
         return $builder;
     }

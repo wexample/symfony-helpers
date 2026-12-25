@@ -42,10 +42,12 @@ trait DateRepositoryTrait
         DateTimeInterface $date,
         ?QueryBuilder $builder = null
     ): QueryBuilder {
+        // Its own parameter, not the one queryDateAfter() binds: both called
+        // on one field, the upper bound would replace the lower one.
         return $this->queryDateBoundary(
             $field,
             $date,
-            'Start',
+            'End',
             '<=',
             $builder
         );
