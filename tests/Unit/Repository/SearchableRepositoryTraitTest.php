@@ -76,7 +76,7 @@ class SearchableRepositoryTraitTest extends TestCase
 
     private function repository(): object
     {
-        return new class {
+        return new class () {
             use SearchableRepositoryTrait;
 
             public function querySearch(QueryBuilder $builder, string $string): void

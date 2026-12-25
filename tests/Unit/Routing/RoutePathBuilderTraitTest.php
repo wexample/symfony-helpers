@@ -16,7 +16,7 @@ class RoutePathBuilderTraitTest extends TestCase
 {
     public function testARouteIsBuiltUnderThePathAndTheNameOfItsController(): void
     {
-        $builder = new class {
+        $builder = new class () {
             use RoutePathBuilderTrait {
                 buildRoutePathFromController as public;
                 buildRouteNameFromController as public;
@@ -31,16 +31,16 @@ class RoutePathBuilderTraitTest extends TestCase
 
     public function testAControllerWithoutARouteGivesNone(): void
     {
-        $builder = new class {
+        $builder = new class () {
             use RoutePathBuilderTrait {
                 buildRoutePathFromController as public;
                 buildRouteNameFromController as public;
             }
         };
 
-        $this->assertNull($builder->buildRoutePathFromController(new class {
+        $this->assertNull($builder->buildRoutePathFromController(new class () {
         }, 'index'));
-        $this->assertNull($builder->buildRouteNameFromController(new class {
+        $this->assertNull($builder->buildRouteNameFromController(new class () {
         }, 'index'));
     }
 }
