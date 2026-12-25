@@ -7,6 +7,7 @@ use function explode;
 use function floatval;
 use function floor;
 use function implode;
+use function is_numeric;
 use function is_string;
 use function round;
 
@@ -30,6 +31,12 @@ class NumberHelper
      */
     public static function isWholeNumber(float|int|string $number): bool
     {
+        // Text that is no number is no whole number either: floatval() would
+        // read it as 0, which is one.
+        if (is_string($number) && ! is_numeric($number)) {
+            return false;
+        }
+
         $number = is_string($number) ? floatval($number) : $number;
 
         return (string) $number == (int) floor($number);

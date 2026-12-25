@@ -144,7 +144,9 @@ class EntityHelper
 
     public static function getId(AbstractEntity|Uuid|null $entity): ?Uuid
     {
-        return ClassHelper::isClassPath($entity, AbstractEntity::class) ? $entity->getId() : $entity;
+        // Any entity, whatever its class: compared by name with the abstract
+        // one, none would match and the entity itself would be handed back.
+        return $entity instanceof AbstractEntity ? $entity->getId() : $entity;
     }
 
     public static function getEntityWithSmallestId(array $users): ?AbstractEntity
