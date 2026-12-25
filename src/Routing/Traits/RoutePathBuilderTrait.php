@@ -29,8 +29,8 @@ trait RoutePathBuilderTrait
             return null;
         }
 
-        $routeAttribute = $routeAttributes[0]->newInstance();
-        $basePath = $routeAttribute->getPath();
+        // Read off the attribute's property: its getters are gone in symfony 8.
+        $basePath = (string) RouteHelper::getRouteAttributePath($routeAttributes[0]->newInstance());
 
         // Convert route name part to kebab-case for URL path
         $routePathPart = TextHelper::toKebab($routeNamePart);
@@ -58,8 +58,7 @@ trait RoutePathBuilderTrait
             return null;
         }
 
-        $routeAttribute = $routeAttributes[0]->newInstance();
-        $baseName = $routeAttribute->getName();
+        $baseName = RouteHelper::getRouteAttributeName($routeAttributes[0]->newInstance());
 
         // Combine base name with route name part
         return $baseName . $routeNamePart;
