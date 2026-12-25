@@ -44,7 +44,10 @@ class GitHelper
         // Pointed at the repository rather than moved into it: chdir() would
         // change the directory of the whole process, of a worker serving the
         // next requests too.
-        exec('git -C '.escapeshellarg($dir)." log --date=format-local:'%Y-%m-%d %H:%M:%S'", $exec);
+        // Git is asked for no more commits than the limit: the whole history
+        // would be read otherwise, to keep its first lines.
+        $max = is_int($limit) && $limit > 0 ? ' -n '.$limit : '';
+        exec('git -C '.escapeshellarg($dir).' log'.$max." --date=format-local:'%Y-%m-%d %H:%M:%S'", $exec);
 
         $history = [];
         $commit = [];
@@ -76,6 +79,12 @@ class GitHelper
                 $commit['message'] ??= '';
                 $commit['message'] .= trim($line);
             }
+        }
+
+        // The last commit read has no following one to close it: it is kept
+        // here, unless it is older than the date asked for.
+        if (! empty($commit) && ! ($limit instanceof DateTime && $commit['date'] < $limit)) {
+            $history[] = (object) $commit;
         }
 
         return $history;
