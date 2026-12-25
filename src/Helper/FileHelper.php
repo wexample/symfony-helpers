@@ -108,8 +108,10 @@ class FileHelper
         );
 
         foreach ($files as $info) {
-            $method = ($info->isDir() ? 'rmdir' : 'unlink');
-            $method($info->getRealPath());
+            // A link is removed itself, where it lies: resolved, it is what
+            // it points at, outside the tree, that would be deleted.
+            $method = ($info->isDir() && ! $info->isLink() ? 'rmdir' : 'unlink');
+            $method($info->getPathname());
         }
     }
 
@@ -125,7 +127,13 @@ class FileHelper
         ?string $extension = null
     ): string {
         if (is_null($extension)) {
-            $extension = pathinfo($path)['extension'];
+            $extension = pathinfo($path)['extension'] ?? null;
+
+            // A path without extension has nothing to lose: its last
+            // character would be cut otherwise.
+            if (is_null($extension)) {
+                return $path;
+            }
         }
 
         // Supports if given extension starts with a dot.
