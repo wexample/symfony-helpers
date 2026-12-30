@@ -4,7 +4,7 @@ domains: []
 git:
   publication_strategy: main_push
 global:
-  name: symfony_helpers
+  name: symfony-helpers
   type: app
   version: 21.0.2
 wex:
