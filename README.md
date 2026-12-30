@@ -1,6 +1,6 @@
 # symfony_helpers
 
-Version: 21.0.1
+Version: 21.0.2
 
 Helpers for symfony development : constants dictionary, helpers, etc.
 
