@@ -6,7 +6,7 @@ git:
 global:
   name: symfony-helpers
   type: app
-  version: 21.0.3
+  version: 21.0.4
 wex:
   migration: 1
   version: 6.0.192
